@@ -126,7 +126,7 @@ extends Node
 @export var dancing_force_dance:bool = true
 
 ## The list of dance animations that will play in a sequence every [member dancing_measure_step].
-@export var dancing_animations:Array[StringName] = []:
+@export var dancing_animations:Array[StringName] = [&"dance_idle"]:
 	set(value):
 		if value == dancing_animations:
 			return
