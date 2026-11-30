@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://60nkxnd7t6yh" path="res://addons/rubicon/scripts/editor/root_type_selector.gd" id="2_n35qy"]
 [ext_resource type="Script" uid="uid://bgpyby6m4u5kk" path="res://addons/rubicon/scripts/editor/root_type_selection.gd" id="2_qaxk4"]
 [ext_resource type="Script" uid="uid://c3mq2nkihk8gm" path="res://addons/rubicon/scripts/editor/folder_button_selector.gd" id="4_jurqk"]
+[ext_resource type="Script" uid="uid://cmdjoloukc3ot" path="res://addons/rubicon/scripts/editor/editor_icon_setter.gd" id="4_leuf0"]
 
 [sub_resource type="GDScript" id="GDScript_jurqk"]
 script/source = "@tool
@@ -28,7 +29,7 @@ func _on_text_changed(path: String) -> void:
 font_size = 14
 font_color = Color(1, 1, 1, 0.6)
 
-[node name="ConfirmationDialog" type="ConfirmationDialog" unique_id=1199931340 node_paths=PackedStringArray("path_line_edit", "base_path_label", "path_validator", "sprite_frames_path", "animation_library_path")]
+[node name="ConfirmationDialog" type="ConfirmationDialog" unique_id=1199931340 node_paths=PackedStringArray("path_line_edit", "base_path_label", "path_validator", "sprite_frames_path", "sprite_frames_check", "animation_library_path", "animation_library_check")]
 oversampling_override = 1.0
 title = "New Character Scene"
 initial_position = 2
@@ -39,7 +40,7 @@ content_scale_mode = 1
 ok_button_text = "Create"
 dialog_autowrap = true
 script = ExtResource("1_7i87s")
-path_line_edit = NodePath("Control/VBoxContainer2/VBoxContainer2/HBoxContainer2/LineEdit")
+path_line_edit = NodePath("Control/VBoxContainer2/VBoxContainer2/HBoxContainer2/HBoxContainer/LineEdit")
 base_path_label = NodePath("Control/VBoxContainer2/VBoxContainer/Label")
 path_validator = NodePath("Control/VBoxContainer2/VBoxContainer2/Panel/PanelContainer/MarginContainer/Label")
 path_responses = Dictionary[StringName, String]({
@@ -47,8 +48,10 @@ path_responses = Dictionary[StringName, String]({
 &"exists": "·  File already exists.",
 &"valid": "·  Scene name is valid."
 })
-sprite_frames_path = NodePath("Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/LineEdit")
-animation_library_path = NodePath("Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/LineEdit")
+sprite_frames_path = NodePath("Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer/LineEdit")
+sprite_frames_check = NodePath("Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer/Check")
+animation_library_path = NodePath("Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer/LineEdit")
+animation_library_check = NodePath("Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer/Check")
 
 [node name="Control" type="Control" parent="." unique_id=676391570]
 layout_mode = 3
@@ -228,44 +231,82 @@ theme_override_constants/separation = 12
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=659316642]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1620287687]
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer" unique_id=659316642]
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 0
 text = "Sprite Frames:"
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1231630683 node_paths=PackedStringArray("enable_if_valid")]
+[node name="Check" type="TextureRect" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer" unique_id=1855113176]
+visible = false
+layout_mode = 2
+stretch_mode = 3
+script = ExtResource("4_leuf0")
+icon_name = &"ImportCheck"
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer" unique_id=1231630683 node_paths=PackedStringArray("enable_if_valid")]
+custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 script = SubResource("GDScript_jurqk")
-enable_if_valid = [NodePath("../../HBoxContainer2/LineEdit"), NodePath("../../HBoxContainer2/Button")]
+enable_if_valid = [NodePath("../../../HBoxContainer2/HBoxContainer/LineEdit"), NodePath("../../../HBoxContainer2/HBoxContainer/Button")]
 
-[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=131069604 node_paths=PackedStringArray("line_edit")]
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer" unique_id=131069604 node_paths=PackedStringArray("line_edit")]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 script = ExtResource("4_jurqk")
 line_edit = NodePath("../LineEdit")
 
+[node name="EditorResourcePicker" type="EditorResourcePicker" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer" unique_id=1677949642]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+base_type = "SpriteFrames"
+
 [node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer" unique_id=260873964]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1181573162]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1530393084]
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1181573162]
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 0
 text = "Animation Library:"
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=2040548712]
+[node name="Check" type="TextureRect" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1833424557]
+visible = false
+layout_mode = 2
+stretch_mode = 3
+script = ExtResource("4_leuf0")
+icon_name = &"ImportCheck"
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=2040548712]
+custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 editable = false
 
-[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1909820171 node_paths=PackedStringArray("line_edit")]
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1909820171 node_paths=PackedStringArray("line_edit")]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 disabled = true
 script = ExtResource("4_jurqk")
 result_type = 1
 line_edit = NodePath("../LineEdit")
+
+[node name="EditorResourcePicker" type="EditorResourcePicker" parent="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=2003814409]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+base_type = "AnimationLibrary"
 
 [node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer" unique_id=2049208631]
 visible = false
@@ -283,11 +324,17 @@ layout_mode = 2
 size_flags_vertical = 10
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2" unique_id=1825595543]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2" unique_id=1120347606]
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2/HBoxContainer" unique_id=1825595543]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Name: "
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2" unique_id=269497993]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2/HBoxContainer" unique_id=269497993]
+custom_minimum_size = Vector2(306, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -320,5 +367,8 @@ text = "·  Scene name is empty."
 [connection signal="canceled" from="." to="." method="close_popup"]
 [connection signal="confirmed" from="." to="." method="_on_confirmed"]
 [connection signal="visibility_changed" from="." to="." method="close_popup"]
-[connection signal="text_changed" from="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/LineEdit" to="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/LineEdit" method="_on_text_changed"]
-[connection signal="text_changed" from="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2/LineEdit" to="." method="_text_changed"]
+[connection signal="text_changed" from="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer/LineEdit" to="." method="_on_sprite_frames_changed"]
+[connection signal="text_changed" from="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer/LineEdit" to="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer/LineEdit" method="_on_text_changed"]
+[connection signal="resource_changed" from="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer/HBoxContainer/EditorResourcePicker" to="." method="_on_sprite_frames_resource_changed"]
+[connection signal="text_changed" from="Control/VBoxContainer2/VBoxContainer/VBoxContainer/HBoxContainer2/HBoxContainer/LineEdit" to="." method="_on_animation_library_changed"]
+[connection signal="text_changed" from="Control/VBoxContainer2/VBoxContainer2/HBoxContainer2/HBoxContainer/LineEdit" to="." method="_text_changed"]

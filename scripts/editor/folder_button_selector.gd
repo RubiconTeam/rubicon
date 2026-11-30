@@ -15,7 +15,7 @@ func _ready() -> void:
 		return
 	
 	icon = EditorInterface.get_base_control().get_theme_icon(&"Folder", &"EditorIcons")
-	connect(&"pressed", make_dialog)
+	pressed.connect(make_dialog)
 
 func make_dialog() -> void:
 	file_dialog = EditorFileDialog.new()
@@ -25,7 +25,7 @@ func make_dialog() -> void:
 	file_dialog.size = Vector2(screen_size.x / 2, screen_size.y / 1.5)
 	
 	file_dialog.initial_position = Window.WindowInitialPosition.WINDOW_INITIAL_POSITION_CENTER_MAIN_WINDOW_SCREEN
-	file_dialog.connect(&"file_selected", spriteframes_selected if result_type == ResultTypes.SPRITEFRAMES else animation_library_selected)
+	file_dialog.file_selected.connect(spriteframes_selected if result_type == ResultTypes.SPRITEFRAMES else animation_library_selected)
 	file_dialog.filters = ["*.tres", "*.res"]
 	file_dialog.title = "Select Sprite Frames" if result_type == ResultTypes.SPRITEFRAMES else "Select Animation Library"
 	add_child(file_dialog)

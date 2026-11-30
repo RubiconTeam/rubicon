@@ -20,7 +20,13 @@ var base_path:String:
 @export var path_responses:Dictionary[StringName, String]
 
 @export var sprite_frames_path:LineEdit
+@export var sprite_frames_check: TextureRect
+
 @export var animation_library_path:LineEdit
+@export var animation_library_check: TextureRect
+
+@export var animation_library_picker: EditorResourcePicker
+
 var _selected_type:StringName
 
 func _ready() -> void:
@@ -47,3 +53,21 @@ func _text_changed(new_text: String) -> void:
 		get_ok_button().disabled = false
 		path_validator.text = path_responses["valid"]
 		path_validator.set("theme_override_colors/font_color", valid_path_color)
+
+func _on_sprite_frames_changed(new_text: String) -> void:
+	if ResourceLoader.exists(new_text, "SpriteFrames"):
+		sprite_frames_check.show()
+	else:
+		sprite_frames_check.hide()
+
+func _on_animation_library_changed(new_text: String) -> void:
+	if ResourceLoader.exists(new_text, "AnimationLibrary"):
+		animation_library_check.show()
+	else:
+		animation_library_check.hide()
+
+func _on_sprite_frames_resource_changed(resource: Resource) -> void:
+	if resource != null:
+		animation_library_picker.editable = true
+	else:
+		animation_library_picker.editable = false

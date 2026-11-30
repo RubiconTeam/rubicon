@@ -29,6 +29,7 @@ func _make_character_tree(_name:String, type:StringName, sprite_frames_path:Stri
 	root.name = _name
 	
 	var sprite_anim_player:AnimationPlayer
+	print(sprite_frames_path)
 	if !sprite_frames_path.is_empty():
 		var sprite:AnimatedSprite2D = AnimatedSprite2D.new()
 		sprite.name = &"Sprite"
@@ -64,12 +65,12 @@ func _make_character_tree(_name:String, type:StringName, sprite_frames_path:Stri
 			anim.track_set_path(anim_track, root.get_path_to(sprite_anim_player))
 			anim.track_insert_key(anim_track, 0.0, &"")
 	
-	root.dancing_animations.append([&"dance_idle"])
+	root.dancing_animations.append(&"dance_idle")
 	root.set(&"animations", {
-		&"sing_down": &"sing_down",
-		&"sing_left": &"sing_left",
-		&"sing_right": &"sing_right",
-		&"sing_up": &"sing_up"
+		&"mania_lane0_sing": &"sing_left",
+		&"mania_lane1_sing": &"sing_down",
+		&"mania_lane2_sing": &"sing_up",
+		&"mania_lane3_sing": &"sing_right",
 	})
 	
 	return root
