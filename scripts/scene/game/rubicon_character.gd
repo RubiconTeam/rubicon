@@ -186,6 +186,15 @@ extends Node
 ## Default note directions in 4K Mania used to predict animation names
 const default_mania_directions: Array[StringName] = [&"left", &"down", &"up", &"right"]
 
+## Plays an animation from [member animation_player] when set.[br][br]
+## Alternative method to play animations through [AnimationPlayer] to avoid desynchronization
+## when using nested Animation Tracks, while displaying the animation in the editor[br][br]
+## This value has to be exposed, otherwise it will not be read by [member AnimationTrackKeyEdit].
+var advanced_play_animation: StringName:
+	set(value):
+		if !value.is_empty():
+			play(value, true)
+
 ## Gets all animations in [member animation_player] and adds [NONE] as a first.
 var anim_player_list:PackedStringArray:
 	get():
@@ -505,6 +514,11 @@ func _validate_property(property: Dictionary) -> void:
 			else:
 				property.usage = PROPERTY_USAGE_STORAGE
 		
+		&"advanced_play_animation":
+			property.usage = PROPERTY_USAGE_EDITOR
+			property.hint = PROPERTY_HINT_ENUM
+			property.hint_string = ",".join(animation_player.get_animation_list())
+		
 		&"singing_repeat_loop_point":
 			property.usage = PROPERTY_USAGE_DEFAULT if singing_hold_type == CharacterHoldType.REPEAT else PROPERTY_USAGE_STORAGE
 		
@@ -517,7 +531,6 @@ func _validate_property(property: Dictionary) -> void:
 				return
 			
 			property.usage = PROPERTY_USAGE_STORAGE
-
 
 func _get_property_list() -> Array[Dictionary]:
 	var properties:Array[Dictionary]
