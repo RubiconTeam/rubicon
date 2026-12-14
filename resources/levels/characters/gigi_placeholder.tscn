@@ -115,20 +115,18 @@ _data = {
 [node name="GigiPlaceholder" type="Node2D" unique_id=1194220676 node_paths=PackedStringArray("animation_player")]
 script = ExtResource("1_snahq")
 animation_player = NodePath("RootAnimationPlayer")
-dancing_animations = Array[StringName]([&"dance_idle"])
 animations = Dictionary[StringName, StringName]({
-&"miss_down": &"miss",
-&"miss_left": &"miss",
+&"mania_lane0_miss": &"miss_left",
+&"mania_lane0_sing": &"sing_left",
+&"mania_lane1_miss": &"miss_down",
+&"mania_lane1_sing": &"sing_down",
+&"mania_lane2_miss": &"miss_up",
+&"mania_lane2_sing": &"sing_up",
+&"mania_lane3_miss": &"miss_right",
+&"mania_lane3_sing": &"sing_right",
 &"miss_miss": &"",
-&"miss_right": &"miss",
-&"miss_up": &"miss",
-&"sing_down": &"sing_down",
-&"sing_left": &"sing_left",
-&"sing_right": &"sing_right",
-&"sing_sing": &"",
-&"sing_up": &"sing_up"
+&"sing_sing": &""
 })
-dancing_animations = Array[StringName]([&"dance_idle"])
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1348056557]
 texture_filter = 1

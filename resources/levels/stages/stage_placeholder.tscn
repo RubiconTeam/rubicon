@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://slgpuoq4ae8j"]
 
-[node name="StagePlaceholder" type="Node2D"]
+[node name="StagePlaceholder" type="Node2D" unique_id=1643067111]
 z_index = -1
 
-[node name="ColorRect2" type="ColorRect" parent="."]
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=1834936049]
 modulate = Color(0.604827, 0.604827, 0.604827, 1)
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ offset_bottom = 1086.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=492183623]
 modulate = Color(0.604827, 0.604827, 0.604827, 1)
 anchors_preset = -1
 anchor_top = 1.0
