@@ -11,9 +11,6 @@ extends Node
 			return
 
 		if value != animation_player and animation_player != null:
-			if animation_player.animation_finished.is_connected(note_changed):
-				level_note_controller.note_changed.disconnect(note_changed)
-
 			if animation_player.animation_changed.is_connected(update_animation_player):
 				animation_player.animation_changed.disconnect(update_animation_player)
 
@@ -150,6 +147,15 @@ extends Node
 ## This is different from [enum advanced_prevent_hold_state_override] as it controls singing requests from overriding this state.
 @export var advanced_state_override_behavior: HoldOverrideBehavior = HoldOverrideBehavior.KEEP_STATE
 
+## Plays an animation from [member animation_player] when set.[br][br]
+## Alternative method to play animations through [AnimationPlayer] to avoid desynchronization
+## when using nested Animation Tracks, while displaying the animation in the editor[br][br]
+## This value has to be exported, otherwise it will not be read by [member AnimationTrackKeyEdit].
+@export var advanced_play_animation: StringName:
+	set(value):
+		if !value.is_empty():
+			play(value, true)
+
 #@export_tool_button("Open Animation Manager", "Edit") var _animation_manager_button: Callable = open_animation_manager
 
 ## Character animations for each mode.[br][br]
@@ -185,15 +191,6 @@ extends Node
 
 ## Default note directions in 4K Mania used to predict animation names
 const default_mania_directions: Array[StringName] = [&"left", &"down", &"up", &"right"]
-
-## Plays an animation from [member animation_player] when set.[br][br]
-## Alternative method to play animations through [AnimationPlayer] to avoid desynchronization
-## when using nested Animation Tracks, while displaying the animation in the editor[br][br]
-## This value has to be exposed, otherwise it will not be read by [member AnimationTrackKeyEdit].
-var advanced_play_animation: StringName:
-	set(value):
-		if !value.is_empty():
-			play(value, true)
 
 ## Gets all animations in [member animation_player] and adds [NONE] as a first.
 var anim_player_list:PackedStringArray:
