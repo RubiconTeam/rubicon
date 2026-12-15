@@ -100,6 +100,11 @@ extends Node
 ## This property will only show when [member singing_hold_type] is [enum STEP_REPEAT]
 @export var singing_step_time_value:int = 2
 
+## Enabling this will force the character to stay on a sing animation for as long as the handler is held.[br][br]
+## The moment a handler leaves the state [enum LANE_STATE_HIT], the character can dance again.[br][br]
+## This behavior is currently exclusive to mania, and has to be manually added for other modes.
+@export var singing_should_wait_for_release: bool = true
+
 @export_group("Dancing", "dancing_")
 
 ## Enables or disables character dancing.[br][br]
@@ -440,14 +445,14 @@ func update_animation_player(_old: StringName, _new: StringName) -> void:
 
 func _should_dance() -> bool:
 	if dancing_should_dance:
-		if !level_note_controller.should_autoplay() and _handlers_pressed.values().has(true):
+		if !level_note_controller.should_autoplay() and singing_should_wait_for_release and _handlers_pressed.values().has(true):
 			for handler: int in _handlers_pressed.values().size():
 				if _handlers_pressed.values()[handler]:
 					var note_handler: RubiconLevelNoteHandler = level_note_controller.note_handlers.values()[handler]
 					
 					# behavior only for mania, as its hard to know if a note is hit on a generic handler
 					# plus the behavior is very specific to mania
-					if note_handler.get_mode_id() == &"mania" and note_handler.lane_state == 2: # < not gonna be left like this!! just a temporary thing
+					if note_handler.get_mode_id() == &"mania" and note_handler.lane_state == RubiconLevelManiaNoteHandler.LaneState.LANE_STATE_HIT:
 						return false
 		
 		return true
