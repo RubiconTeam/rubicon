@@ -125,7 +125,7 @@ func removed_player_child(_node: Node) -> void:
 	audio_players.remove_at(audio_players.find(_node))
 
 func check_for_desync(_time_value: int = -1) -> void:
-	if _level == null or sync_reference_player == null or !sync_enabled:
+	if _level == null or sync_reference_player == null or !sync_enabled or !_level.clock.animation_player.is_animation_active():
 		return
 	
 	var anim_player_time:float = _level.clock.animation_player.current_animation_position + offset
