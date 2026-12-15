@@ -2,51 +2,57 @@
 extends Control
 class_name RubiconJudgmentDisplay
 
-@export var level_note_controller:RubiconLevelNoteController:
+@export var animation_player: AnimationPlayer:
 	set(value):
-		if value != level_note_controller and level_note_controller != null and level_note_controller.note_changed.is_connected(note_changed):
-			level_note_controller.disconnect("note_changed", note_changed)
-		
-		level_note_controller = value
+		animation_player = value
+		notify_property_list_changed()
 		update_configuration_warnings()
-		
-		if level_note_controller != null:
-			level_note_controller.connect("note_changed", note_changed)
 
-@export var animation_player:AnimationPlayer
+@export_group("Animations", "animation_")
+@export var animation_perfect: StringName = &"judgment_perfect"
+@export var animation_great: StringName = &"judgment_great"
+@export var animation_good: StringName = &"judgment_good"
+@export var animation_okay: StringName = &"judgment_okay"
+@export var animation_bad: StringName = &"judgment_bad"
+@export var animation_miss: StringName = &"judgment_miss"
 
-var is_tree_root:bool:
-	get():
-		if !is_inside_tree():
-			return false
+func _validate_property(property: Dictionary) -> void:
+	if property.name.begins_with("animation_") and property.name != &"animation_player":
+		property.usage = PROPERTY_USAGE_DEFAULT if animation_player else PROPERTY_USAGE_STORAGE
+		if !animation_player:
+			return
 		
-		if get_tree() != null and self == get_tree().edited_scene_root:
-			return true
-		return false
+		property.hint = PROPERTY_HINT_ENUM
+		property.hint_string = ",".join(PackedStringArray([""])+animation_player.get_animation_list())
+
+func spawn_judgment(result: RubiconLevelNoteHitResult.Judgment) -> void:
+	var anim: StringName
+	
+	match result:
+		RubiconLevelNoteHitResult.Judgment.JUDGMENT_PERFECT:
+			anim = animation_perfect
+		RubiconLevelNoteHitResult.Judgment.JUDGMENT_GREAT:
+			anim = animation_great
+		RubiconLevelNoteHitResult.Judgment.JUDGMENT_GOOD:
+			anim = animation_good
+		RubiconLevelNoteHitResult.Judgment.JUDGMENT_OKAY:
+			anim = animation_okay
+		RubiconLevelNoteHitResult.Judgment.JUDGMENT_BAD:
+			anim = animation_bad
+	
+	if !animation_player.has_animation(anim):
+		return
+	
+	animation_player.play(anim)
+	animation_player.seek(0.0)
+
+func kill_judgment() -> void:
+	queue_free()
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings:PackedStringArray
-	if !is_tree_root and level_note_controller == null:
-		warnings.append(tr("This node requires a note controller to display judgments. Make sure to assign one on the inspector"))
+	
+	if animation_player == null:
+		warnings.append(tr("This node requires an animation player to display. Make sure to assign one on the inspector"))
 	
 	return warnings
-
-# temporary code, like note_changed
-func _notification(what: int) -> void:
-	match what:
-		NOTIFICATION_EDITOR_PRE_SAVE:
-			animation_player.play(&"RESET")
-
-# must implement proper functionality, it currently only displays scoring_hit.
-func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false):
-	if result == null:
-		return
-	
-	var is_valid_hit: bool = result.scoring_hit == result.Hit.HIT_COMPLETE and !has_ending_row
-	var is_starting_hold: bool = result.scoring_hit == result.Hit.HIT_INCOMPLETE and has_ending_row
-	
-	if !is_valid_hit and !is_starting_hold:
-		return
-	
-	animation_player.play(str(result.Judgment.find_key(result.scoring_rating)).to_lower())
-	animation_player.seek(0.0)
