@@ -47,6 +47,7 @@ extends Control
 @export var performance_hits_okay : int
 @export var performance_hits_bad : int
 @export var performance_hits_miss :  int
+@export var performance_hits_total :  int
 
 var note_handlers : Dictionary[String, RubiconLevelNoteHandler]
 
@@ -164,19 +165,19 @@ func update_performance() -> void:
 	performance_hits_bad = _get_result_count_of_rating(RubiconLevelNoteHitResult.Judgment.JUDGMENT_BAD)
 	performance_hits_miss = _get_result_count_of_rating(RubiconLevelNoteHitResult.Judgment.JUDGMENT_MISS)
 
-	var total_hits: float = 0.0
+	performance_hits_total = 0
 	var accuracy_hits: float = 0.0
 	for key: String in note_handlers:
 		var handler : RubiconLevelNoteHandler = note_handlers[key]
 		for i: int in handler.note_hit_index:
 			var result: RubiconLevelNoteHitResult = handler.results[i]
 			accuracy_hits += result.get_accuracy_value()
-			total_hits += 1
+			performance_hits_total += 1
 
-	if total_hits == 0.0:
+	if performance_hits_total == 0:
 		performance_accuracy_percent = 100.0
 	else:
-		performance_accuracy_percent = (accuracy_hits / total_hits) * 100
+		performance_accuracy_percent = (accuracy_hits / performance_hits_total) * 100
 
 	performance_updated.emit()
 
@@ -250,6 +251,7 @@ func _notification(what: int) -> void:
 			performance_hits_okay = 0
 			performance_hits_bad = 0
 			performance_hits_miss = 0
+			performance_hits_total = 0
 
 func _validate_property(property: Dictionary) -> void:
 	var property_name: String = property.name
