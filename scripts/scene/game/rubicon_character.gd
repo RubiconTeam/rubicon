@@ -307,24 +307,26 @@ func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false)
 	_last_sing_anim = get_anim_from_result(_last_result)
 	_last_sing_step = floori(level_note_controller.get_level_clock().time_step)
 	
+	var is_anim_empty: bool = _last_sing_anim.is_empty() or _last_sing_anim == no_animation_name
+	
 	if (advanced_state_override_behavior == HoldOverrideBehavior.KEEP_STATE
 	and state == CharacterState.STATE_HOLDING
 	and !has_ending_row):
-		play(_last_sing_anim, !_last_sing_anim.is_empty())
+		play(_last_sing_anim, !is_anim_empty)
 		return
 	
 	if result.scoring_rating == result.Judgment.JUDGMENT_MISS:
-		play(_last_sing_anim, !_last_sing_anim.is_empty())
+		play(_last_sing_anim, !is_anim_empty)
 		state = CharacterState.STATE_SINGING
 		return
 	
 	match result.scoring_hit:
 		result.Hit.HIT_INCOMPLETE:
-			play(_last_sing_anim, !_last_sing_anim.is_empty())
+			play(_last_sing_anim, !is_anim_empty)
 			state = CharacterState.STATE_HOLDING
 
 			if singing_hold_type == CharacterHoldType.FREEZE:
-				play(_last_sing_anim, !_last_sing_anim.is_empty())
+				play(_last_sing_anim, !is_anim_empty)
 				animation_player.pause()
 
 		result.Hit.HIT_COMPLETE:
@@ -332,7 +334,7 @@ func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false)
 			if has_ending_row and singing_hold_type != CharacterHoldType.FREEZE:
 				return
 
-			play(_last_sing_anim, !_last_sing_anim.is_empty())
+			play(_last_sing_anim, !is_anim_empty)
 
 func _process(delta: float) -> void:
 	if !_valid_references():
@@ -346,7 +348,8 @@ func _process(delta: float) -> void:
 
 		if state == CharacterState.STATE_HOLDING and singing_hold_type == CharacterHoldType.REPEAT:
 			if animation_player.is_playing() and animation_player.current_animation_position > singing_repeat_loop_point:
-				play(_last_sing_anim, !_last_sing_anim.is_empty())
+				var is_anim_empty: bool = _last_sing_anim.is_empty() or _last_sing_anim == no_animation_name
+				play(_last_sing_anim, !is_anim_empty)
 
 	if dancing_should_dance and state == CharacterState.STATE_DANCING:
 		if animation_player.is_playing() and dancing_animations.has(animation_player.current_animation) and !dancing_force_dance:
@@ -368,7 +371,8 @@ func step_change(step: int) -> void:
 		var steps_since_initial:int = step - _last_sing_step
 		var modulo:int = steps_since_initial % singing_step_time_value
 		if steps_since_initial >= singing_step_time_value and modulo == 0:
-			play(_last_sing_anim, !_last_sing_anim.is_empty())
+			var is_anim_empty: bool = _last_sing_anim.is_empty() or _last_sing_anim == no_animation_name
+			play(_last_sing_anim, !is_anim_empty)
 
 	if _should_dance():
 		if state == CharacterState.STATE_RESTING:
