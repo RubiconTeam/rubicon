@@ -49,6 +49,13 @@ extends Control
 @export var performance_hits_miss :  int
 @export var performance_hits_total :  int
 
+@export_group("Advanced")
+@export var force_unique_name: bool = true:
+	set(value):
+		force_unique_name = value
+		if force_unique_name:
+			unique_name_in_owner = true
+
 var note_handlers : Dictionary[String, RubiconLevelNoteHandler]
 
 var connected_characters: Array[RubiconCharacter] = []
@@ -76,6 +83,9 @@ func _init() -> void:
 	set_process_internal(true)
 	if !is_in_group("controllers"):
 		add_to_group("controllers", true)
+	
+	if force_unique_name:
+		unique_name_in_owner = true
 
 func get_note_database() -> Dictionary[StringName, RubiconLevelNoteMetadata]:
 	return _internal_note_database
