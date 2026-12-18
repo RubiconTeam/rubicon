@@ -50,6 +50,7 @@ extends Control
 @export var performance_hits_total :  int
 
 @export_group("Advanced")
+@export var force_on_scene_group: bool = true
 @export var force_unique_name: bool = true:
 	set(value):
 		force_unique_name = value
@@ -81,11 +82,6 @@ signal handler_just_released(handler_name: StringName)
 
 func _init() -> void:
 	set_process_internal(true)
-	if !is_in_group("controllers"):
-		add_to_group("controllers", true)
-	
-	if force_unique_name:
-		unique_name_in_owner = true
 
 func get_note_database() -> Dictionary[StringName, RubiconLevelNoteMetadata]:
 	return _internal_note_database
@@ -229,6 +225,14 @@ func _reset_note_database() -> void:
 
 func _notification(what: int) -> void:
 	match what:
+		NOTIFICATION_READY:
+			if is_inside_tree():
+				if !is_in_group("controllers") and force_on_scene_group:
+					add_to_group("controllers", true)
+				
+				if force_unique_name:
+					unique_name_in_owner = true
+		
 		NOTIFICATION_INTERNAL_PROCESS:
 			if _chart_dirty:
 				if _chart != null:
