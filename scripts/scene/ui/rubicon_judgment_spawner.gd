@@ -69,6 +69,12 @@ var is_tree_root:bool:
 		return false
 
 func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false):
+	# Prevent judgments from spawning when scrubbing through the song for performance reasons
+	if Engine.is_editor_hint():
+		var clock_player: AnimationPlayer = level_note_controller._level.clock.animation_player
+		if !clock_player.is_playing():
+			return
+	
 	if result == null or result.scoring_rating == result.Judgment.JUDGMENT_NONE:
 		return
 	
