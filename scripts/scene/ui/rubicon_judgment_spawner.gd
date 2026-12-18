@@ -47,6 +47,9 @@ class_name RubiconJudgmentSpawner
 		rating_perfect = value
 		_rating_enabled[RubiconLevelNoteHitResult.Judgment.JUDGMENT_MISS] = value
 
+@export_group("Advanced")
+@export var default_note_controller_to_unique: bool = true
+@export var unique_controller_name: StringName = &"Player"
 
 var active_judgments: Array[Node]: set = _set_active_judgments
 
@@ -67,6 +70,17 @@ var is_tree_root:bool:
 		if get_tree() != null and self == get_tree().edited_scene_root:
 			return true
 		return false
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_READY, NOTIFICATION_PARENTED:
+			if Engine.is_editor_hint() and is_inside_tree():
+				_get_default_controller()
+		
+		NOTIFICATION_EDITOR_PRE_SAVE:
+			for judgment: Node in active_judgments:
+				judgment.queue_free()
+			active_judgments.clear()
 
 func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false):
 	# Prevent judgments from spawning when scrubbing through the song for performance reasons
@@ -100,6 +114,14 @@ func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false)
 
 func _set_active_judgments(value: Array[Node]) -> void:
 	active_judgments = value
+
+func _get_default_controller() -> void:
+	if !level_note_controller and default_note_controller_to_unique:
+		
+		var root: Node = get_tree().edited_scene_root
+		var unique_controller_path: String = "%%%s" % [unique_controller_name]
+		if root.has_node(unique_controller_path):
+			level_note_controller = root.get_node(unique_controller_path)
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings:PackedStringArray
