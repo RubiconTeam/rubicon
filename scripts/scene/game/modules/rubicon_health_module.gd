@@ -51,20 +51,38 @@ var health:float:
 @export var bad_health_addition:float = -2
 @export var miss_health_addition:float = -8
 
+@export_group("Advanced")
+@export var force_unique_name: bool = true:
+	set(value):
+		force_unique_name = value
+		if force_unique_name:
+			unique_name_in_owner = true
+
+@export var default_note_controller_to_unique: bool = true
+@export var unique_controller_name: StringName = &"Player"
+
 signal health_changed
 signal health_depleted
 
 signal note_controller_connected(connected: bool)
 
-func _get_configuration_warnings() -> PackedStringArray:
-	var warnings:PackedStringArray
-	if note_controller == null:
-		warnings.append(tr("This health module requires a note controller to function. Make sure to assign one on the inspector"))
-	
-	return warnings
-
-func _ready() -> void:
-	health = starting_health
+var _pre_save_health: float = 0.0
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_READY, NOTIFICATION_PARENTED:
+			health = starting_health
+			
+			if force_unique_name:
+				unique_name_in_owner = true
+			
+			if Engine.is_editor_hint() and is_inside_tree():
+				_get_default_controller()
+		
+		NOTIFICATION_EDITOR_PRE_SAVE:
+			_pre_save_health = health
+			health = starting_health
+		NOTIFICATION_EDITOR_POST_SAVE:
+			health = _pre_save_health
 
 func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false) -> void:
 	if result.scoring_hit == RubiconLevelNoteHitResult.Hit.HIT_NONE:
@@ -103,11 +121,16 @@ func _property_get_revert(property: StringName) -> Variant:
 	
 	return null
 
-var _pre_save_health: float = 0.0
-func _notification(what: int) -> void:
-	match what:
-		NOTIFICATION_EDITOR_PRE_SAVE:
-			_pre_save_health = health
-			health = starting_health
-		NOTIFICATION_EDITOR_POST_SAVE:
-			health = _pre_save_health
+func _get_default_controller() -> void:
+	if !note_controller and default_note_controller_to_unique:
+		var root: Node = get_tree().edited_scene_root
+		var unique_controller_path: String = "%%%s" % [unique_controller_name]
+		if root.has_node(unique_controller_path):
+			note_controller = root.get_node(unique_controller_path)
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings:PackedStringArray
+	if note_controller == null:
+		warnings.append(tr("This health module requires a note controller to function. Make sure to assign one on the inspector"))
+	
+	return warnings
