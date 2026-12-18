@@ -41,6 +41,9 @@ extends Node
 	set(val):
 		time_milliseconds = RubiconTimeChange.get_millisecond_at_step(get_time_changes(), val)
 
+@export_group("Advanced")
+@export var force_unique_name: bool = true
+
 var level : RubiconLevel:
 	get:
 		return _level
@@ -118,6 +121,9 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_READY:
 			recalculate_cache()
+			
+			if force_unique_name:
+				unique_name_in_owner = true
 
 		NOTIFICATION_PARENTED:
 			if _level != null:
