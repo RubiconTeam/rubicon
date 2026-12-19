@@ -3,6 +3,8 @@
 class_name RubiconLevelNoteController
 extends Control
 
+@export var level : RubiconLevel
+
 @export var chart : RubiChart:
 	get:
 		return _chart
@@ -50,6 +52,8 @@ extends Control
 @export var performance_hits_total :  int
 
 @export_group("Advanced")
+@export var find_level_automatically: bool = true
+@export var unique_clock_name: StringName = &"RubiconLevelClock"
 @export var force_on_scene_group: bool = true
 @export var force_unique_name: bool = true:
 	set(value):
@@ -57,14 +61,19 @@ extends Control
 		if force_unique_name:
 			unique_name_in_owner = true
 
+# Try not to break existing scripts!
+var _level: RubiconLevel:
+	get():
+		return level
+	set(value):
+		level = value
+
 var note_handlers : Dictionary[String, RubiconLevelNoteHandler]
 
 var connected_characters: Array[RubiconCharacter] = []
 
 var _chart : RubiChart
 var _chart_dirty : bool = false
-
-var _level : RubiconLevel
 
 var _override_note_database : RubiconLevelNoteDatabase
 var _internal_note_database : Dictionary[StringName, RubiconLevelNoteMetadata]
@@ -79,6 +88,8 @@ signal character_disconnected(character: RubiconCharacter)
 
 signal handler_just_pressed(handler_name: StringName)
 signal handler_just_released(handler_name: StringName)
+
+signal level_changed(previous_level: RubiconLevel)
 
 func _init() -> void:
 	set_process_internal(true)
@@ -96,14 +107,14 @@ func update_chart() -> void:
 		note_handlers[id].update_notes()
 
 func get_level_clock() -> RubiconLevelClock:
-	if _level != null:
-		return _level.clock
+	if level != null:
+		return level.clock
 
 	return null
 
 func get_level_metadata() -> RubiconLevelMetadata:
-	if _level != null:
-		return _level.metadata
+	if level != null:
+		return level.metadata
 
 	return null
 
@@ -179,12 +190,12 @@ func update_performance() -> void:
 			var result: RubiconLevelNoteHitResult = handler.results[i]
 			accuracy_hits += result.get_accuracy_value()
 			performance_hits_total += 1
-
+	
 	if performance_hits_total == 0:
 		performance_accuracy_percent = 100.0
 	else:
 		performance_accuracy_percent = (accuracy_hits / performance_hits_total) * 100
-
+	
 	performance_updated.emit()
 
 func _get_result_count_of_rating(rating : RubiconLevelNoteHitResult.Judgment) -> int:
@@ -195,7 +206,7 @@ func _get_result_count_of_rating(rating : RubiconLevelNoteHitResult.Judgment) ->
 			var result : RubiconLevelNoteHitResult = handler.results[i]
 			if result.scoring_rating != rating:
 				continue
-
+			
 			count += 1
 
 	return count
@@ -205,28 +216,30 @@ func _reset_note_database() -> void:
 	if _override_note_database != null:
 		for key in _override_note_database.defines:
 			_internal_note_database[key] = _override_note_database.defines[key]
-
+	
 	var default_database_path : String = ProjectSettings.get_setting("rubicon/defaults/note_database")
 	if default_database_path.is_empty() or not ResourceLoader.exists(default_database_path):
 		return
-
+	
 	var resource : Resource = ResourceLoader.load(default_database_path)
 	if resource is not RubiconLevelNoteDatabase:
 		update_chart()
 		return
-
+	
 	for key in resource.defines:
 		if _internal_note_database.has(key):
 			continue
-
+		
 		_internal_note_database[key] = resource.defines[key]
-
+	
 	update_chart()
 
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_READY:
 			if is_inside_tree():
+				level_changed.emit(level)
+				
 				if !is_in_group("controllers") and force_on_scene_group:
 					add_to_group("controllers", true)
 				
@@ -237,21 +250,43 @@ func _notification(what: int) -> void:
 			if _chart_dirty:
 				if _chart != null:
 					update_chart()
-
+				
 				_chart_dirty = false
+		
 		NOTIFICATION_PARENTED:
-			if _level != null:
-				_level.changed.disconnect(update_chart)
-				_level = null
-
-			var parent : Node = get_parent()
-			while parent != null:
-				if parent is RubiconLevel:
-					_level = parent
-					_level.changed.connect(update_chart)
-					break
-
-				parent = parent.get_parent()
+			var started_in_tree: bool = is_inside_tree()
+			if !is_inside_tree():
+				await tree_entered
+			
+			if !find_level_automatically:
+				return
+			
+			if level != null and started_in_tree:
+				level.changed.disconnect(update_chart)
+				level = null
+			
+			if level == null:
+				var parent: Node = get_parent()
+				while parent != null:
+					if parent is RubiconLevel:
+						level_changed.emit(level)
+						level = parent
+						level.changed.connect(update_chart)
+						break
+					
+					parent = parent.get_parent()
+					
+			
+			# if still null, wait until inside of tree and try to get clock by unique name
+			if level == null and Engine.is_editor_hint():
+				if !is_inside_tree():
+					await tree_entered
+				
+				var root: Node = get_tree().edited_scene_root
+				var unique_clock_path: String = "%%%s" % [unique_clock_name]
+				if root.has_node(unique_clock_path):
+					level_changed.emit(level)
+					level = root.get_node(unique_clock_path).level
 		
 		NOTIFICATION_EDITOR_PRE_SAVE:
 			# reset performance on scene save to avoid unnecessary commits!
