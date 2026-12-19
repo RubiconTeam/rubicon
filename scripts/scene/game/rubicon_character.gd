@@ -43,13 +43,17 @@ extends Node
 			if level_note_controller.handler_just_released.is_connected(_handler_released):
 				level_note_controller.handler_just_released.disconnect(_handler_released)
 			
+			if level_note_controller.level_changed.is_connected(_update_controller_level):
+				level_note_controller.level_changed.disconnect(_update_controller_level)
+			
 			var clock:RubiconLevelClock = level_note_controller.get_level_clock()
-			if clock.step_change.is_connected(step_change):
-				clock.step_change.disconnect(step_change)
-			if clock.time_change_set.is_connected(_clock_time_change_set):
-				clock.time_change_set.disconnect(_clock_time_change_set)
-			if clock.animation_player.animation_started.is_connected(song_started):
-				clock.animation_player.animation_started.disconnect(song_started)
+			if clock != null:
+				if clock.step_change.is_connected(step_change):
+					clock.step_change.disconnect(step_change)
+				if clock.time_change_set.is_connected(_clock_time_change_set):
+					clock.time_change_set.disconnect(_clock_time_change_set)
+				if clock.animation_player.animation_started.is_connected(song_started):
+					clock.animation_player.animation_started.disconnect(song_started)
 			
 			note_controller_connected.emit(false)
 			if note_controller_index != -1:
@@ -65,11 +69,7 @@ extends Node
 			_handlers_pressed.clear()
 			level_note_controller.handler_just_pressed.connect(_handler_pressed)
 			level_note_controller.handler_just_released.connect(_handler_released)
-			
-			var clock:RubiconLevelClock = level_note_controller.get_level_clock()
-			clock.step_change.connect(step_change)
-			clock.time_change_set.connect(_clock_time_change_set)
-			clock.animation_player.animation_started.connect(song_started)
+			level_note_controller.level_changed.connect(_update_controller_level)
 			
 			note_controller_connected.emit(true)
 			note_controller_index = level_note_controller._add_character_to_list(self)
@@ -280,6 +280,23 @@ func _valid_controller() -> bool:
 ## Checks for [method _valid_controller] and if [member animation_player] is valid.
 func _valid_references() -> bool:
 	return _valid_controller() and animation_player != null
+
+func _update_controller_level(prev_level: RubiconLevel) -> void:
+	if prev_level:
+		var prev_clock: RubiconLevelClock = prev_level.clock
+		if prev_clock.step_change.is_connected(step_change):
+			prev_clock.step_change.disconnect(step_change)
+		
+		if prev_clock.time_change_set.is_connected(_clock_time_change_set):
+			prev_clock.time_change_set.disconnect(_clock_time_change_set)
+		
+		if prev_clock.animation_player.animation_started.is_connected(song_started):
+			prev_clock.animation_player.animation_started.disconnect(song_started)
+	
+	var clock:RubiconLevelClock = level_note_controller.get_level_clock()
+	clock.step_change.connect(step_change)
+	clock.time_change_set.connect(_clock_time_change_set)
+	clock.animation_player.animation_started.connect(song_started)
 
 ## Function connected to [member level_note_controller]'s [signal RubiconLevelNoteController.note_changed] signal.[br][br]
 ## Handles singing and holding states, and what animations need to be played based on the result.
