@@ -3,7 +3,10 @@
 class_name RubiconLevelNoteController
 extends Control
 
-@export var level : RubiconLevel
+@export var level : RubiconLevel:
+	set(value):
+		_previous_level = level
+		level = value
 
 @export var chart : RubiChart:
 	get:
@@ -77,6 +80,8 @@ var _chart_dirty : bool = false
 
 var _override_note_database : RubiconLevelNoteDatabase
 var _internal_note_database : Dictionary[StringName, RubiconLevelNoteMetadata]
+
+var _previous_level: RubiconLevel
 
 static var is_playtesting:bool
 
@@ -269,13 +274,14 @@ func _notification(what: int) -> void:
 				var parent: Node = get_parent()
 				while parent != null:
 					if parent is RubiconLevel:
-						level_changed.emit(level)
 						level = parent
+						level_changed.emit(_previous_level)
 						level.changed.connect(update_chart)
 						break
 					
 					parent = parent.get_parent()
 					
+			
 			
 			# if still null, wait until inside of tree and try to get clock by unique name
 			if level == null and Engine.is_editor_hint():
@@ -285,8 +291,8 @@ func _notification(what: int) -> void:
 				var root: Node = get_tree().edited_scene_root
 				var unique_clock_path: String = "%%%s" % [unique_clock_name]
 				if root.has_node(unique_clock_path):
-					level_changed.emit(level)
 					level = root.get_node(unique_clock_path).level
+					level_changed.emit(_previous_level)
 		
 		NOTIFICATION_EDITOR_PRE_SAVE:
 			# reset performance on scene save to avoid unnecessary commits!
