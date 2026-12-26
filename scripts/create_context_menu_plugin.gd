@@ -65,7 +65,6 @@ func _make_character_tree(_name:String, type:StringName, sprite_frames_path:Stri
 			anim.track_set_path(anim_track, root.get_path_to(sprite_anim_player))
 			anim.track_insert_key(anim_track, 0.0, &"")
 	
-	root.dancing_animations.append(&"dance_idle")
 	root.set(&"animations", {
 		&"mania_lane0_sing": &"sing_left",
 		&"mania_lane1_sing": &"sing_down",
