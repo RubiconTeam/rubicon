@@ -84,29 +84,30 @@ enum ModifierFlags
 	MODIFIER_FLAG_VOCALS = 1 << 3
 }
 
-@export var data_index : int = 0
-@export var animation : StringName
-@export var flags : ModifierFlags = ModifierFlags.MODIFIER_FLAG_NONE
+@export var data_index: int = 0
+@export var animation: StringName
+@export var flags: ModifierFlags = ModifierFlags.MODIFIER_FLAG_NONE
+@export var type: StringName
 
 @export_group("Scoring", "scoring_")
-@export_range(0.0, 1.0) var scoring_value : float = 1.0
-@export var scoring_health_delta : int = 0
-@export var scoring_rating : Judgment = Judgment.JUDGMENT_NONE
-@export var scoring_hit : Hit = Hit.HIT_NONE
+@export_range(0.0, 1.0) var scoring_value: float = 1.0
+@export var scoring_health_delta: int = 0
+@export var scoring_rating: Judgment = Judgment.JUDGMENT_NONE
+@export var scoring_hit: Hit = Hit.HIT_NONE
 
 @export_group("Time", "time_")
-@export var time_distance : float
-@export var time_when_hit : float
+@export var time_distance: float
+@export var time_when_hit: float
 
-var handler : RubiconLevelNoteHandler
+var handler: RubiconLevelNoteHandler
 
-func _init(assigned_handler : RubiconLevelNoteHandler) -> void:
+func _init(assigned_handler: RubiconLevelNoteHandler) -> void:
 	handler = assigned_handler
 
-func reset(to_state : Hit) -> void:
+func reset(to_state: Hit) -> void:
 	if to_state == Hit.HIT_COMPLETE or (to_state == Hit.HIT_INCOMPLETE and scoring_hit == Hit.HIT_INCOMPLETE):
 		return # what does this even mean
-
+	
 	match to_state:
 		Hit.HIT_NONE:
 			flags = ModifierFlags.MODIFIER_FLAG_NONE
