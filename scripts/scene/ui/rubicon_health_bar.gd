@@ -18,10 +18,12 @@ class_name RubiconHealthBar
 	set(_value):
 		path_follow = _value
 		_on_value_changed(value)
-#@export_tool_button("Flip Bar", "Blend") var flip_bar_button:Callable
+
+@export_group("Advanced")
+@export var default_health_module_to_unique: bool = true
+@export var unique_health_module_name: StringName = &"RubiconHealthModule"
 
 func _ready() -> void:
-	#flip_bar_button = flip_bar
 	_on_value_changed(value)
 	
 	if health_module != null:
@@ -36,13 +38,15 @@ func _on_value_changed(value: float) -> void:
 	if path_follow != null and path_follow.is_inside_tree():
 		path_follow.progress_ratio = get_as_ratio()
 
-func flip_bar() -> void:
-	# this dont work  :D
-	if path != null and path.curve != null and path.curve.point_count > 1:
-		var reversed_array:Array[Vector2]
-		for point:int in path.curve.point_count:
-			reversed_array.append(path.curve.get_point_in(point))
-		
-		reversed_array.reverse()
-		for point:int in reversed_array.size():
-			path.curve.set_point_in(point, reversed_array[point])
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_READY, NOTIFICATION_PARENTED:
+			if is_inside_tree():
+				_get_default_health_module()
+
+func _get_default_health_module() -> void:
+	if Engine.is_editor_hint() and !health_module and default_health_module_to_unique:
+		var root: Node = get_tree().edited_scene_root
+		var unique_health_module_path: String = "%%%s" % [unique_health_module_name]
+		if root.has_node(unique_health_module_path):
+			health_module = root.get_node(unique_health_module_path)
