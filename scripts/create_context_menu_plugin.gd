@@ -39,6 +39,7 @@ func _make_character_tree(_name:String, type:StringName, sprite_frames_path:Stri
 		if !animation_library_path.is_empty():
 			sprite_anim_player = AnimationPlayer.new()
 			sprite_anim_player.name = &"SpriteAnimationPlayer"
+			sprite_anim_player.clear_cache_on_stop = false
 			
 			sprite_anim_player.add_animation_library(animation_library_path.get_file().get_basename(), load(animation_library_path))
 			sprite.add_child(sprite_anim_player)
@@ -46,6 +47,7 @@ func _make_character_tree(_name:String, type:StringName, sprite_frames_path:Stri
 	
 	var root_anim_player:AnimationPlayer = AnimationPlayer.new()
 	root_anim_player.name = "RootAnimationPlayer"
+	root_anim_player.clear_cache_on_stop = false
 	root.add_child(root_anim_player)
 	root_anim_player.owner = root
 	root.animation_player = root_anim_player
