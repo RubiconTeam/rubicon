@@ -343,14 +343,16 @@ func note_changed(result:RubiconLevelNoteHitResult, has_ending_row:bool = false)
 			state = CharacterState.STATE_HOLDING
 
 			if singing_hold_type == CharacterHoldType.FREEZE:
-				play(_last_sing_anim, !is_anim_empty)
 				animation_player.pause()
 
 		result.Hit.HIT_COMPLETE:
 			state = CharacterState.STATE_SINGING
 			if has_ending_row and singing_hold_type != CharacterHoldType.FREEZE:
 				return
-
+			elif has_ending_row and singing_hold_type == CharacterHoldType.FREEZE:
+				animation_player.play()
+				return
+			
 			play(_last_sing_anim, !is_anim_empty)
 
 func _process(delta: float) -> void:
